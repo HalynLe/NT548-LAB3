@@ -13,6 +13,11 @@ prometheus:
 alertmanager:
   alertmanagerSpec:
     externalUrl: https://alertmanager.lab.test:8443
+    alertmanagerConfigSelector:
+      matchLabels:
+        release: monitoring
+    alertmanagerConfigMatcherStrategy:
+      type: None
 grafana:
   grafana.ini:
     server:
