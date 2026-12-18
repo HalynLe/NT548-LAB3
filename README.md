@@ -49,10 +49,12 @@ ClusterIssuer `lab3-selfsigned` tạo chứng chỉ gốc. ClusterIssuer `lab3-c
 kubectl -n cert-manager get secret lab3-ca -o jsonpath='{.data.tls\.crt}' \
   | base64 -d > /tmp/nt548-lab3-ca.crt
 
-for host in prometheus alertmanager grafana; do
+for endpoint in prometheus:/-/ready alertmanager:/-/ready grafana:/api/health; do
+  host=${endpoint%%:*}
+  path=${endpoint#*:}
   curl --fail --silent --show-error --cacert /tmp/nt548-lab3-ca.crt \
     --resolve "$host.lab.test:8443:127.0.0.1" \
-    -o /dev/null -w "$host → %{http_code}\n" "https://$host.lab.test:8443/"
+    -o /dev/null -w "$host → %{http_code}\n" "https://$host.lab.test:8443$path"
 done
 ```
 
