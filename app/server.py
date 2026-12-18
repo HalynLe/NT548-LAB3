@@ -1,5 +1,6 @@
 import json
 import os
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -41,7 +42,7 @@ def serve_route(service, route):
     try:
         with urlopen(f"{upstream}{route}", timeout=2) as response:
             return 200, json.load(response)
-    except (OSError, ValueError):
+    except (HTTPException, OSError, ValueError):
         return 502, {"error": f"{backend} is unavailable"}
 
 
