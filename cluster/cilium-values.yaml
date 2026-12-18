@@ -1,0 +1,13 @@
+kubeProxyReplacement: true
+k8sServiceHost: nt548-lab3-control-plane
+k8sServicePort: 6443
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+ingressController:
+  enabled: true
+  loadbalancerMode: shared
+  service:
+    type: NodePort
+    secureNodePort: 30443

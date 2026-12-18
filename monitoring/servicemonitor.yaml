@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: lab3-app
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - lab3
+  selector:
+    matchLabels:
+      metrics: lab3
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

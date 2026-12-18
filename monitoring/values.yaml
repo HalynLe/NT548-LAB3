@@ -1,0 +1,37 @@
+fullnameOverride: monitoring
+
+kubeProxy:
+  enabled: false
+
+defaultRules:
+  rules:
+    kubeProxy: false
+
+prometheus:
+  prometheusSpec:
+    externalUrl: https://prometheus.lab.test:8443
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 1d
+
+alertmanager:
+  alertmanagerSpec:
+    externalUrl: https://alertmanager.lab.test:8443
+    alertmanagerConfigSelector:
+      matchLabels:
+        release: monitoring
+    alertmanagerConfigMatcherStrategy:
+      type: None
+
+grafana:
+  defaultDashboardsEnabled: false
+  grafana.ini:
+    server:
+      root_url: https://grafana.lab.test:8443
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+      resource: configmap
+    datasources:
+      uid: prometheus

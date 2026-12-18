@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab3-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: lab3.monitoring
+      rules:
+        - alert: Lab3GatewayUnreachable
+          expr: absent(up{namespace="lab3",service="gateway"} == 1)
+          for: 1m
+          labels:
+            lab: nt548-lab3
+            namespace: lab3
+            service: gateway
+            severity: critical
+          annotations:
+            summary: Gateway không có target UP
+            description: Prometheus không scrape thành công gateway của Lab 3 trong 1 phút.
+        - alert: Lab3GatewayHighErrorRate
+          expr: >-
+            sum(rate(lab3_http_requests_total{namespace="lab3",service="gateway",status=~"5.."}[2m]))
+            / clamp_min(sum(rate(lab3_http_requests_total{namespace="lab3",service="gateway"}[2m])), 0.001)
+            > 0.2
+          for: 1m
+          labels:
+            lab: nt548-lab3
+            namespace: lab3
+            service: gateway
+            severity: warning
+          annotations:
+            summary: Tỷ lệ lỗi HTTP 5xx của gateway vượt 20%
+            description: Tỷ lệ lỗi tính trên cửa sổ 2 phút đã vượt ngưỡng liên tục trong 1 phút.
+        - alert: Lab3NodeCPUHigh
+          expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
+          for: 2m
+          labels:
+            lab: nt548-lab3
+            severity: warning
+          annotations:
+            summary: CPU của node vượt 85%
+            description: 'Mức sử dụng CPU của {{ $labels.instance }} vượt 85% liên tục trong 2 phút.'
